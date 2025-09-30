@@ -14,8 +14,16 @@ export interface User {
 export interface Task {
   id: number;
   titulo: string;
-  descripcion: String;
-  completada: Boolean;
+  descripcion: string;
+  completada: boolean;
   orden: number;
   idUsuario: number;
+}
+
+export interface JwtPayload {
+  rol: string;
+  username: string;
+  sub: string;
+  exp: number;
+  iat: number;
 }

@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { User } from "@/interface/AppInterface";
+import { User, Rol, JwtPayload } from "@/interface/AppInterface";
+import { jwtDecode } from "jwt-decode";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -11,7 +12,9 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (localStorage.getItem("token")) {
+    const rawUser = localStorage.getItem("currentUser");
+    const token = localStorage.getItem("token");
+    if (rawUser && token) {
       router.replace("/admin");
     }
   }, [router]);
@@ -33,8 +36,19 @@ export default function LoginPage() {
       }
 
       const data = await res.json();
-      // Supongamos que backend responde { token, user }
-      const { token, user } = data as { token: string; user: User };
+      const { token } = data as { token: string };
+
+      // Decodificar JWT
+      const decoded = jwtDecode<JwtPayload>(token);
+
+      // Normalizar usuario
+      const user: User = {
+        id: Number(decoded.sub),
+        nombre: decoded.username,
+        username: decoded.username,
+        password: "", // no la guardamos por seguridad
+        rol: decoded.rol === "ADMIN" ? Rol.ADMIN_ROL : Rol.USER_ROL,
+      };
 
       localStorage.setItem("token", token);
       localStorage.setItem("currentUser", JSON.stringify(user));
